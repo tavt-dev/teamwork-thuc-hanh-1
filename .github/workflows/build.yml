@@ -1,0 +1,48 @@
+name: Docker Compose CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate Compose and build both images
+        run: |
+          docker compose config -q
+          docker compose build
+
+      - name: Start the application
+        run: docker compose up -d --no-build --wait --wait-timeout 100
+
+      - name: Check the homepage and API through Nginx
+        run: |
+          set -euo pipefail
+          url=http://127.0.0.1:1514
+          curl --retry 5 --retry-connrefused --retry-delay 2 -fsS "$url/" -o /tmp/home.html
+          grep -q 'check-status-btn' /tmp/home.html
+          curl -fsS "$url/health" | jq -e '.status == "ok"'
+          curl -fsS "$url/api/info" | jq -e '.status == "running" and (.serverTime | length > 0)'
+          curl -fsS "$url/api/members" | jq -e '.members | length == 3'
+
+      - name: Show container status and logs
+        if: always()
+        run: |
+          docker compose ps -a
+          docker compose logs --no-color --tail=30
+
+      - name: Stop containers on the runner
+        if: always()
+        run: docker compose down
