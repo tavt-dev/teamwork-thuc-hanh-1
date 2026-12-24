@@ -1,0 +1,25 @@
+﻿{
+  "name": "teamwork-thuc-hanh-1",
+  "version": "1.0.0",
+  "description": "Xây dựng và triển khai mini web app bằng GitHub, Docker và CI/CD.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tavt-dev/teamwork-thuc-hanh-1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/tavt-dev/teamwork-thuc-hanh-1/issues"
+  },
+  "homepage": "https://github.com/tavt-dev/teamwork-thuc-hanh-1#readme",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
