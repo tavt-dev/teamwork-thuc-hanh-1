@@ -1,0 +1,150 @@
+BÁO CÁO NHÓM – THỰC HÀNH DEVOPS
+
+1. Thông tin dự án
+
+Tên nhóm    Team Fullstack K7
+Tên repo    teamwork-thuc-hanh-1
+GitHub      https://github.com/tavt-dev/teamwork-thuc-hanh-1
+
+Nhóm xây dựng trang web giới thiệu ba thành viên. Khi người dùng nhấn
+“Kiểm tra trạng thái hệ thống”, trang hiển thị trạng thái ứng dụng, giờ
+máy chủ và số thành viên.
+
+Nhóm đã mở được trang web trên VPS qua cổng 1514 và xác nhận đường dẫn
+/health trả về HTTP 200. GitHub Actions cũng chạy thành công trên PR #8
+và trên nhánh main sau khi merge.
+
+2. Thành viên, vai trò và công việc
+
+Tạ Văn Tiến (@tavt-dev) – PM kiêm phụ trách tích hợp liên tục (CI)
+- Tạo repo, phân công, thống nhất quy ước nhánh, review và merge các PR.
+- Điều phối việc tách giao diện và API, đổi cổng frontend sang 1514.
+- Viết workflow GitHub Actions, README, sơ đồ hệ thống và báo cáo nhóm.
+
+Phạm Quốc Kiên (@DevTayNho) – Lập trình viên Fullstack
+- Xây dựng giao diện bằng HTML, CSS và JavaScript, kết nối với API.
+- Viết backend bằng Node.js và Express, cung cấp thông tin nhóm, danh sách
+  thành viên và trạng thái ứng dụng.
+- Tách mã nguồn thành hai thư mục frontend/ và backend/ sau khi review.
+
+Anh Toàn (@AnhToan2003) – Phụ trách Docker và triển khai
+- Viết Dockerfile cho từng service và cấu hình Docker Compose.
+- Cấu hình Nginx phục vụ giao diện, chuyển tiếp yêu cầu API tới backend.
+- Triển khai trên VPS, kiểm tra container và xử lý lỗi cấp phát mạng Docker.
+
+3. Quy trình làm việc và merge code
+
+Mỗi thành viên làm việc trên nhánh riêng và mở pull request (PR). PM xem
+các file thay đổi, góp ý và kiểm tra lại trước khi merge. Khi PR #1 chứa
+cả giao diện và backend, PM đề nghị Kiên tách phần API sang feature/api
+để nhóm có thể review từng phần.
+
+Các PR theo thứ tự merge
+- #1  feature/frontend   → develop   Thêm giao diện trang chủ.
+- #3  feature/frontend   → develop   Chuyển giao diện vào frontend/.
+- #2  feature/api        → develop   Thêm Express và API trong backend/.
+- #4  feature/docker     → develop   Tích hợp Docker Compose và Nginx.
+- #5  develop            → main      Đưa bản tích hợp lên nhánh chính.
+- #6  fix/docker-network → main      Khai báo subnet riêng cho dự án.
+- #7  fix/frontend-port  → main      Đổi cổng truy cập web trên VPS.
+- #8  feature/cicd       → main      Thêm workflow kiểm tra tự động.
+
+PR tài liệu dự kiến
+- #9  docs/teamwork      → main      Cập nhật README, bổ sung sơ đồ hệ thống
+                                     và báo cáo nhóm.
+
+Lịch sử PR
+https://github.com/tavt-dev/teamwork-thuc-hanh-1/pulls?q=is%3Apr+is%3Amerged
+
+4. GitHub Actions
+
+Workflow Docker Compose CI nằm tại .github/workflows/build.yml. Workflow
+chạy khi có PR vào main, khi push lên main hoặc khi được kích hoạt thủ công.
+
+Trên máy chạy CI, GitHub Actions lấy mã nguồn, kiểm tra cấu hình Compose,
+build hai image và khởi động các container. Workflow kiểm tra trang chủ
+và ba API qua Nginx, in trạng thái cùng 30 dòng log cuối của mỗi service
+rồi dừng các container thử nghiệm.
+
+Kết quả trên main tại commit 6b3b24e
+- GET / trả HTTP 200 và trang có nút kiểm tra trạng thái.
+- GET /health trả HTTP 200 với status là ok.
+- GET /api/info trả HTTP 200 với status là running và có giờ máy chủ.
+- GET /api/members trả HTTP 200 với đủ ba thành viên.
+
+Lần chạy thành công trên PR #8
+https://github.com/tavt-dev/teamwork-thuc-hanh-1/actions/runs/51607997100
+Lần chạy thành công sau khi merge vào main
+https://github.com/tavt-dev/teamwork-thuc-hanh-1/actions/runs/51608121345
+
+5. Triển khai thủ công trên VPS
+
+Nhóm đăng nhập qua Putty, lấy mã nguồn từ GitHub và dùng Docker Compose
+để build, khởi động hai service. Backend chạy ở cổng 3000 trong mạng Docker.
+Khi backend đạt trạng thái healthy, Compose khởi động frontend. Cổng 1514
+của VPS chuyển tiếp đến cổng 80 của Nginx trong container frontend. Nginx
+phục vụ trang web và chuyển /api/ cùng /health tới backend:3000.
+
+Lệnh lấy mã nguồn khi triển khai lần đầu
+    git clone https://github.com/tavt-dev/teamwork-thuc-hanh-1.git
+    cd teamwork-thuc-hanh-1
+
+Lệnh cập nhật bản triển khai trong thư mục repo đã có
+    git switch main
+    git pull --ff-only origin main
+
+Lệnh kiểm tra cấu hình, build và khởi động
+    docker compose config -q
+    docker compose up -d --build
+
+6. Lệnh kiểm tra và kết quả trên VPS
+
+    docker compose ps
+    docker compose logs --tail=30 frontend backend
+
+Kiểm tra HTTP từ VPS qua cổng frontend
+    curl -i http://127.0.0.1:1514/
+    curl -i http://127.0.0.1:1514/health
+    curl -fsS http://127.0.0.1:1514/api/info
+    curl -fsS http://127.0.0.1:1514/api/members
+
+Sau khi đổi cổng, nhóm xác nhận truy cập được trang web trên VPS và
+GET /health trả HTTP 200. Kết quả kiểm tra tự động của cả bốn đường dẫn
+được ghi riêng ở mục 4.
+
+7. Khó khăn, sự cố và cách xử lý
+
+Lần đầu nhóm làm teamwork chung nên hơi lúng túng, từ bước triển khai
+đầu tiên quên quy đinh cấu trúc project, nhưng sau đó đã thảo luận laị
+riêng và chốt cấu trúc như hiện tại trên git.
+
+7.1. Nhóm thiếu một thành viên
+
+Một thành viên không tham gia buổi thực hành nên nhóm có ba người
+thay vì bốn người như dự kiến. Nhóm điều chỉnh phân công để vẫn có
+người phụ trách từng phần việc. Phạm Quốc Kiên đảm nhận cả frontend
+và backend. Anh Toàn phụ trách Docker và triển khai trên VPS.
+
+Ngoài vai trò PM, Tạ Văn Tiến đảm nhận thêm phần CI, viết workflow
+GitHub Actions trên nhánh feature/cicd và mở PR #8. Workflow đã chạy
+thành công trên PR và trên nhánh main sau khi merge.
+https://github.com/tavt-dev/teamwork-thuc-hanh-1/pull/8
+
+7.2. Docker không tạo được mạng
+Thông báo “all predefined address pools have been fully subnetted”.
+Docker không tìm được dải địa chỉ trống trong các dải mặc định trên máy
+chủ dùng chung. Nhóm kiểm tra bảng định tuyến bằng ip -4 route và các
+mạng hiện có bằng docker network ls, docker network inspect. Toàn khai
+báo subnet 10.88.50.0/28 trong docker-compose.yml qua PR #6. Docker tạo
+được mạng và backend chuyển sang trạng thái healthy.
+https://github.com/tavt-dev/teamwork-thuc-hanh-1/pull/6
+
+7.3. Frontend không khởi động được do trùng cổng
+Thông báo “Bind for 127.0.0.1:3000 failed: port is already allocated”.
+Cổng 3000 trên VPS đã có ứng dụng khác sử dụng. Tiến đổi ánh xạ cổng
+frontend từ 3000:80 sang 1514:80 qua PR #7, giữ nguyên cổng 3000 nội bộ
+của backend. Nhóm chạy lại Docker Compose và kiểm tra thành công trang
+chủ cùng /health qua cổng 1514.
+https://github.com/tavt-dev/teamwork-thuc-hanh-1/pull/7
+
+Sơ đồ hệ thống đi kèm trong file so-do-he-thong.png.
