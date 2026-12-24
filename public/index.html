@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team Fullstack K7 – Mini Web App</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">DevOps &amp; Fullstack Practice</div>
+      <h1 id="group-name">Team Fullstack K7</h1>
+      <p id="group-description" class="subtitle">
+        Xây dựng và triển khai mini web app giới thiệu nhóm thực hành bằng GitHub, Docker, Docker Compose và CI/CD.
+      </p>
+    </header>
+
+    <main class="grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Danh sách thành viên</h2>
+          <span class="pill" id="member-count-pill">3 thành viên</span>
+        </div>
+        <ul id="members-list" class="members-list">
+          <li class="loading">Đang tải danh sách thành viên...</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Trạng thái hệ thống</h2>
+          <span id="health-badge" class="status-badge status-idle">Chưa kiểm tra</span>
+        </div>
+
+        <p class="helper-text">
+          Nhấn nút bên dưới để gọi API <code>/api/info</code>, <code>/api/members</code> và <code>/health</code> từ Backend.
+        </p>
+
+        <button id="check-status-btn" class="btn-primary" type="button">
+          Kiểm tra trạng thái hệ thống
+        </button>
+
+        <div class="status-grid">
+          <div class="status-item">
+            <span class="label">Trạng thái App</span>
+            <strong id="app-status">--</strong>
+          </div>
+          <div class="status-item">
+            <span class="label">Health Check</span>
+            <strong id="health-status">--</strong>
+          </div>
+          <div class="status-item">
+            <span class="label">Số lượng thành viên</span>
+            <strong id="member-count">--</strong>
+          </div>
+          <div class="status-item">
+            <span class="label">Thời gian Server</span>
+            <strong id="server-time">--</strong>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>Repository: <strong>tavt-dev/teamwork-thuc-hanh-1</strong> &bull; Stack: Node.js + Express + Docker + GitHub Actions</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
